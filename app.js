@@ -12,6 +12,7 @@
   function LS_del(k){ try { window.localStorage.removeItem(k); } catch(e){} }
   function qtyKey(id){ return 'donki_qty_' + id; }
   function chkKey(id){ return 'donki_chk_' + id; }
+  function wishKey(id){ return 'donki_wish_' + id; }   // '1' = 위시, '0' = 위시 아님 (값이 없으면 data.js 의 wish 값을 따른다)
 
   /* ========================================================
      상태
@@ -19,11 +20,14 @@
   var customs = [];      // 직접 추가한 상품
   var qty = {};          // id -> 수량
   var chk = {};          // id -> 매장 담음 여부
-  var activeCat = 'all';
+  var wish = {};         // id -> 내 위시 여부 (⭐ 버튼으로 직접 바꾼 값)
+  var activeChip = 'all';   // 지금 탭 안에서 고른 칩 (매장·편의점 체인·돈키 카테고리)
   var activeStore = 'all';
   var keyword = '';
   var addCat = 'snack';
   var addStore = 'donki';
+  var addConvStore = 'seven';
+  var addWish = true;
   var addDataUrl = null;   // 직접 추가할 때 첨부한 사진 (data:image/jpeg;base64,...)
   var detailId = null;
   var resetArmed = false;
@@ -62,6 +66,10 @@
     addImgThumb: document.getElementById('addImgThumb'),
     addImgDel: document.getElementById('addImgDel'),
     addImgHint: document.getElementById('addImgHint'),
+    addCatField: document.getElementById('addCatField'),
+    addConvField: document.getElementById('addConvField'),
+    addConvStores: document.getElementById('addConvStores'),
+    addWish: document.getElementById('addWish'),
     addName: document.getElementById('addName'),
     addPrice: document.getElementById('addPrice'),
     addMemo: document.getElementById('addMemo'),
@@ -107,12 +115,23 @@
         }
       } catch(e) { customs = []; }
     }
-    qty = {}; chk = {};
+    qty = {}; chk = {}; wish = {};
     allProducts().forEach(function(p){
       var q = parseInt(LS_get(qtyKey(p.id)) || '0', 10);
       qty[p.id] = (isNaN(q) || q < 0) ? 0 : Math.min(99, q);
       chk[p.id] = LS_get(chkKey(p.id)) === '1';
+      var w = LS_get(wishKey(p.id));
+      wish[p.id] = (w === '1') ? true : ((w === '0') ? false : !!p.wish);
     });
+  }
+
+  /* 이 상품이 지금 내 위시인가 — ⭐ 버튼으로 바꾼 값이 먼저 */
+  function isWish(p){
+    if (!p) return false;
+    return Object.prototype.hasOwnProperty.call(wish, p.id) ? !!wish[p.id] : !!p.wish;
+  }
+  function wishCount(){
+    return allProducts().filter(isWish).length;
   }
 
   /* ========================================================
@@ -136,19 +155,27 @@
   }
 
   /* ========================================================
-     상단 카드 그리드
+     매장·칩으로 걸러내기
      ======================================================== */
+  function inStoreScope(p){
+    if (activeStore === 'wish') return isWish(p);
+    if (activeStore === 'all') return true;
+    return p.store === activeStore;
+  }
+  /* 전체·내 위시 탭의 칩은 매장, 편의점 탭의 칩은 체인, 돈키 탭의 칩은 카테고리 */
+  function inChipScope(p){
+    if (activeChip === 'all') return true;
+    if (activeStore === 'all' || activeStore === 'wish') return p.store === activeChip;
+    if (activeStore === 'conv') return p.convStore === activeChip;
+    return p.cat === activeChip;
+  }
   function filteredProducts(){
     var kw = keyword.trim().toLowerCase();
     return allProducts().filter(function(p){
-      if (activeStore === 'wish') {
-        if (!p.wish) return false;
-      } else if (activeStore !== 'all') {
-        if ((p.store || 'donki') !== activeStore) return false;
-      }
-      if (activeCat !== 'all' && p.cat !== activeCat) return false;
+      if (!inStoreScope(p)) return false;
+      if (!inChipScope(p)) return false;
       if (!kw) return true;
-      var hay = [p.ko, p.ja, p.desc, p.memo].filter(Boolean).join(' ').toLowerCase();
+      var hay = [p.ko, p.ja, p.desc, p.memo, p.place, p.brand].filter(Boolean).join(' ').toLowerCase();
       return hay.indexOf(kw) !== -1;
     });
   }
@@ -161,20 +188,37 @@
     var y = (p.by || 0) * 100 / 7;
     return 'background-image:url(' + p.img + ');background-position:' + x.toFixed(2) + '% ' + y.toFixed(2) + '%';
   }
-  function hasShot(p){ return !!p && !!(p.dataUrl || p.img); }
+  function hasShot(p){ return !!p && !!(p.dataUrl || p.src || p.img); }
   function phHTML(p){
     if (p.dataUrl) {
       return '<span class="ph ph-shot"><img src="' + esc(p.dataUrl) + '" alt="" loading="lazy"></span>';
+    }
+    if (p.src) {
+      return '<span class="ph ph-prod"><img src="' + esc(p.src) + '" alt="" loading="lazy"></span>';
     }
     if (!p.img) return '';
     return '<span class="ph" aria-hidden="true" style="' + phStyle(p) + '"></span>';
   }
 
   function storeChipHTML(p){
+    if (p.store === 'conv') {
+      return '<span class="store-chip conv">' + esc(p.place || CONV_LABEL[p.convStore] || '편의점') + '</span>';
+    }
     if (p.store === 'montbell') return '<span class="store-chip montbell">몽벨</span>';
-    if (p.store === 'donki') return '<span class="store-chip donki">돈키</span>';
+    if (p.store === 'starbucks') return '<span class="store-chip starbucks">스타벅스</span>';
     if (p.store === 'etc') return '<span class="store-chip etc">기타</span>';
+    if (p.store === 'donki') return '<span class="store-chip donki">' + esc(p.place && p.place !== '돈키호테' ? p.place : '돈키') + '</span>';
     return '';
+  }
+
+  function wishBtnHTML(p, extra){
+    var on = isWish(p);
+    return '<button type="button" class="wish-toggle' + (on ? ' on' : '') + (extra ? ' ' + extra : '') + '"'
+      + ' data-wish="' + esc(p.id) + '" aria-pressed="' + on + '"'
+      + ' aria-label="' + esc(p.ko) + (on ? ' 내 위시에서 빼기' : ' 내 위시에 담기') + '"'
+      + ' title="' + (on ? '내 위시에서 빼기' : '내 위시에 담기') + '">'
+      + '<span aria-hidden="true">' + (on ? '⭐' : '☆') + '</span>'
+    + '</button>';
   }
 
   function cardHTML(p){
@@ -185,7 +229,6 @@
           + phHTML(p)
           + '<span class="emoji" aria-hidden="true">' + (p.emoji || CAT_EMOJI[p.cat] || '🛍️') + '</span>'
           + (p.tag ? '<span class="tag">' + esc(p.tag) + '</span>' : '')
-          + (p.wish ? '<span class="wish-star" aria-hidden="true">⭐</span>' : '')
           + '<span class="qty-badge' + (q > 0 ? ' on' : '') + '" aria-hidden="true">' + q + '</span>'
         + '</div>'
         + '<div class="card-body">'
@@ -204,42 +247,60 @@
         + '<button type="button" data-step="-1" data-id="' + esc(p.id) + '" aria-label="수량 줄이기">−</button>'
         + '<span class="st-qty">' + q + '</span>'
         + '<button type="button" data-step="1" data-id="' + esc(p.id) + '" aria-label="수량 늘리기">+</button>'
-      + '</div>';
+      + '</div>'
+      + wishBtnHTML(p);
     }
-    return '<button type="button" class="add-btn" data-add="' + esc(p.id) + '">리스트에 담기</button>';
+    return '<button type="button" class="add-btn" data-add="' + esc(p.id) + '">리스트에 담기</button>'
+      + wishBtnHTML(p);
   }
 
   function storeScopedProducts(){
+    return allProducts().filter(inStoreScope);
+  }
+
+  function countInStore(key){
     var all = allProducts();
-    if (activeStore === 'wish') return all.filter(function(p){ return !!p.wish; });
-    if (activeStore === 'all') return all;
-    return all.filter(function(p){ return (p.store || 'donki') === activeStore; });
+    if (key === 'all') return all.length;
+    if (key === 'wish') return wishCount();
+    return all.filter(function(p){ return p.store === key; }).length;
   }
 
   function renderStoreTabs(){
     if (!els.storeTabs) return;
-    var all = allProducts();
-    var wishN = all.filter(function(p){ return !!p.wish; }).length;
     els.storeTabs.innerHTML = STORES.map(function(s){
-      var n = s.key === 'all' ? all.length
-        : s.key === 'wish' ? wishN
-        : all.filter(function(p){ return (p.store || 'donki') === s.key; }).length;
+      var n = countInStore(s.key);
       var on = activeStore === s.key;
       return '<button type="button" class="tab' + (on ? ' on' : '') + '" role="tab" data-store="' + s.key + '" aria-selected="' + on + '">'
         + s.label + '<span>' + n + '</span></button>';
     }).join('');
   }
 
+  /* 지금 탭에서 보여줄 칩 목록 */
+  function chipDefs(){
+    if (activeStore === 'conv') return CONV_STORES;
+    if (activeStore === 'donki') return DONKI_CATS;
+    if (activeStore === 'montbell' || activeStore === 'starbucks' || activeStore === 'etc') return DONKI_CATS.slice(0, 1);
+    return STORE_CHIPS;   // 전체 · ⭐ 내 위시 — 칩은 매장
+  }
+
   function renderChips(){
     var all = storeScopedProducts();
-    els.chips.innerHTML = CATS.map(function(c){
-      var n = c.key === 'all' ? all.length : all.filter(function(p){ return p.cat === c.key; }).length;
+    var chips = chipDefs();
+    if (!chips.some(function(c){ return c.key === activeChip; })) activeChip = 'all';
+    function cnt(key){
+      if (key === 'all') return all.length;
+      if (activeStore === 'conv') return all.filter(function(p){ return p.convStore === key; }).length;
+      if (activeStore === 'donki') return all.filter(function(p){ return p.cat === key; }).length;
+      return all.filter(function(p){ return p.store === key; }).length;
+    }
+    els.chips.innerHTML = chips.map(function(c){
+      var n = cnt(c.key);
       return { c: c, n: n };
     }).filter(function(x){
-      return x.c.key === 'all' || x.n > 0 || x.c.key === activeCat;
+      return x.c.key === 'all' || x.n > 0 || x.c.key === activeChip;
     }).map(function(x){
       var c = x.c, n = x.n;
-      return '<button type="button" class="chip' + (activeCat === c.key ? ' on' : '') + '" data-cat="' + c.key + '" aria-pressed="' + (activeCat === c.key) + '">'
+      return '<button type="button" class="chip' + (activeChip === c.key ? ' on' : '') + '" data-cat="' + c.key + '" aria-pressed="' + (activeChip === c.key) + '">'
         + c.label + '<span>' + n + '</span></button>';
     }).join('');
   }
@@ -250,7 +311,7 @@
     if (!list.length) {
       els.count.textContent = '검색 결과 없음';
       els.grid.innerHTML = '<div class="empty-grid">'
-        + '<p>' + (keyword ? ('‘' + esc(keyword) + '’에 맞는 상품이 없어요.') : '이 카테고리에 상품이 없어요.') + '</p>'
+        + '<p>' + (keyword ? ('‘' + esc(keyword) + '’에 맞는 상품이 없어요.') : ((activeStore !== 'all' && activeStore !== 'wish') ? '이 매장에 아직 상품이 없어요.' : '이 카테고리에 상품이 없어요.')) + '</p>'
         + '<button type="button" class="btn dark sm" data-open-add>직접 추가하기</button>'
       + '</div>';
       return;
@@ -298,6 +359,36 @@
     chk[id] = !chk[id];
     LS_set(chkKey(id), chk[id] ? '1' : '0');
     if (sheetOpen) renderSheet();
+  }
+
+  /* ⭐ 내 위시 직접 설정 — data.js 의 wish 값을 덮어쓰고 저장한다 */
+  function toggleWish(id){
+    var p = productById(id);
+    if (!p) return;
+    var next = !isWish(p);
+    wish[id] = next;
+    LS_set(wishKey(id), next ? '1' : '0');
+    if (p.custom) {          // 직접 추가한 상품은 상품 정보에도 같이 남긴다
+      p.wish = next;
+      LS_set(KEY_CUSTOM, JSON.stringify(customs));
+    }
+    renderStoreTabs();
+    renderChips();
+    if (activeStore === 'wish') {
+      renderGrid();          // 위시 탭에서는 빼는 순간 목록에서도 사라져야 한다
+    } else {
+      syncWishBtn(id);
+    }
+    if (detailId === id && !els.detailOverlay.hidden) els.detailAct.innerHTML = detailActHTML(productById(id));
+  }
+
+  function syncWishBtn(id){
+    var p = productById(id);
+    if (!p) return;
+    var card = els.grid.querySelector('.card[data-id="' + id + '"]');
+    if (!card) return;
+    var old = card.querySelector('[data-wish]');
+    if (old) old.outerHTML = wishBtnHTML(p);
   }
 
   /* ========================================================
@@ -457,9 +548,11 @@
           + '<span class="st-qty">' + q + '</span>'
           + '<button type="button" data-step="1" data-id="' + esc(p.id) + '" aria-label="수량 늘리기">+</button>'
         + '</div>'
+        + wishBtnHTML(p, 'lg')
         + '<button type="button" class="btn dark" style="flex:1 1 auto" data-close-detail>확인</button>';
     }
-    return '<button type="button" class="btn dark wide" data-add="' + esc(p.id) + '">리스트에 담기</button>';
+    return '<button type="button" class="btn dark wide" data-add="' + esc(p.id) + '">리스트에 담기</button>'
+      + wishBtnHTML(p, 'lg');
   }
 
   function openDetail(id){
@@ -514,8 +607,10 @@
     LS_set(KEY_CUSTOM, JSON.stringify(customs));
     LS_del(qtyKey(id));
     LS_del(chkKey(id));
+    LS_del(wishKey(id));
     delete qty[id];
     delete chk[id];
+    delete wish[id];
     closeOverlay(els.detailOverlay);
     renderStoreTabs();
     renderChips();
@@ -528,22 +623,36 @@
      직접 추가 모달
      ======================================================== */
   function renderAddCats(){
-    els.addCats.innerHTML = CATS.filter(function(c){ return c.key !== 'all'; }).map(function(c){
+    els.addCats.innerHTML = DONKI_CATS.filter(function(c){ return c.key !== 'all'; }).map(function(c){
       return '<button type="button" data-addcat="' + c.key + '" class="' + (addCat === c.key ? 'on' : '') + '" aria-pressed="' + (addCat === c.key) + '">'
         + c.label + '</button>';
     }).join('');
   }
 
   var ADD_STORES = [
-    { key: 'donki',    label: '🛒 돈키호테' },
-    { key: 'montbell', label: '🏔️ 몽벨' },
-    { key: 'etc',      label: '🏪 기타' }
+    { key: 'conv',      label: '🏪 편의점',   cat: 'food' },
+    { key: 'donki',     label: '🛒 돈키호테', cat: 'snack' },
+    { key: 'montbell',  label: '🏔️ 몽벨',    cat: 'outdoor' },
+    { key: 'starbucks', label: '☕ 스타벅스', cat: 'etc' },
+    { key: 'etc',       label: '📦 기타',     cat: 'etc' }
   ];
+  function addStoreDef(key){
+    for (var i = 0; i < ADD_STORES.length; i++) if (ADD_STORES[i].key === key) return ADD_STORES[i];
+    return ADD_STORES[1];
+  }
   function renderAddStores(){
     els.addStores.innerHTML = ADD_STORES.map(function(s){
       return '<button type="button" data-addstore="' + s.key + '" class="' + (addStore === s.key ? 'on' : '') + '" aria-pressed="' + (addStore === s.key) + '">'
         + s.label + '</button>';
     }).join('');
+    if (els.addConvField) els.addConvField.hidden = addStore !== 'conv';
+    if (els.addCatField) els.addCatField.hidden = addStore !== 'donki';
+    if (els.addConvStores) {
+      els.addConvStores.innerHTML = CONV_STORES.filter(function(c){ return c.key !== 'all'; }).map(function(c){
+        return '<button type="button" data-addconv="' + c.key + '" class="' + (addConvStore === c.key ? 'on' : '') + '" aria-pressed="' + (addConvStore === c.key) + '">'
+          + c.label + '</button>';
+      }).join('');
+    }
   }
 
   /* ---------- 사진 첨부: 정사각 320px · JPEG 0.78 → dataURL ---------- */
@@ -613,9 +722,12 @@
   function openAdd(){
     addCat = 'snack';
     addStore = 'donki';
+    addConvStore = 'seven';
+    addWish = true;
     els.addName.value = '';
     els.addPrice.value = '';
     els.addMemo.value = '';
+    if (els.addWish) els.addWish.checked = true;
     els.addError.hidden = true;
     els.addError.textContent = '';
     clearAddPhoto();
@@ -640,15 +752,26 @@
     var item = {
       id: 'c' + Date.now().toString(36) + Math.floor(Math.random() * 90 + 10),
       cat: addCat,
-      store: addStore || 'donki',
+      store: addStore,
       ko: name,
       ja: '',
       desc: (els.addMemo.value || '').trim() || '직접 추가한 상품',
       memo: (els.addMemo.value || '').trim(),
       yen: yenVal,
       emoji: CAT_EMOJI[addCat] || '📝',
+      wish: !!addWish,
       custom: true
     };
+    if (addStore === 'conv') {
+      item.convStore = addConvStore;
+      item.place = CONV_LABEL[addConvStore] || '편의점';
+    } else if (addStore === 'montbell') {
+      item.place = '몽벨';
+    } else if (addStore === 'starbucks') {
+      item.place = '스타벅스';
+    } else if (addStore === 'donki') {
+      item.place = '돈키호테';
+    }
     if (addDataUrl) item.dataUrl = addDataUrl;
     try {
       if (JSON.stringify(customs.concat([item])).length > 4500000) {
@@ -661,10 +784,11 @@
     qty[item.id] = 1;
     LS_set(qtyKey(item.id), 1);
     chk[item.id] = false;
+    wish[item.id] = item.wish;
 
     closeOverlay(els.addOverlay);
     activeStore = 'all';
-    activeCat = 'all';
+    activeChip = 'all';
     keyword = '';
     els.search.value = '';
     els.searchWrap.classList.remove('has-text');
@@ -738,7 +862,7 @@
     var tb = e.target.closest('[data-store]');
     if (!tb) return;
     activeStore = tb.getAttribute('data-store');
-    activeCat = 'all';
+    activeChip = 'all';
     renderStoreTabs();
     renderChips();
     renderGrid();
@@ -748,7 +872,7 @@
   function addAllWish(){
     var added = 0;
     allProducts().forEach(function(p){
-      if (!p.wish) return;
+      if (!isWish(p)) return;
       if ((qty[p.id] || 0) === 0) { qty[p.id] = 1; LS_set(qtyKey(p.id), 1); added += 1; }
     });
     renderGrid();
@@ -766,7 +890,7 @@
   els.chips.addEventListener('click', function(e){
     var chip = e.target.closest('[data-cat]');
     if (!chip) return;
-    activeCat = chip.getAttribute('data-cat');
+    activeChip = chip.getAttribute('data-cat');
     renderChips();
     renderGrid();
   });
@@ -775,6 +899,8 @@
   els.grid.addEventListener('click', function(e){
     var t = e.target;
     if (t.closest('[data-open-add]')) { openAdd(); return; }
+    var wb = t.closest('[data-wish]');
+    if (wb) { toggleWish(wb.getAttribute('data-wish')); return; }
     var step = t.closest('[data-step]');
     if (step) {
       var sid = step.getAttribute('data-id');
@@ -823,6 +949,8 @@
     var t = e.target;
     if (t === els.detailOverlay) { closeOverlay(els.detailOverlay); return; }
     if (t.closest('[data-close-detail]')) { closeOverlay(els.detailOverlay); return; }
+    var wb = t.closest('[data-wish]');
+    if (wb) { toggleWish(wb.getAttribute('data-wish')); return; }
     var step = t.closest('[data-step]');
     if (step) {
       var sid = step.getAttribute('data-id');
@@ -855,7 +983,18 @@
     var b = e.target.closest('[data-addstore]');
     if (!b) return;
     addStore = b.getAttribute('data-addstore');
+    addCat = addStoreDef(addStore).cat;
     renderAddStores();
+    renderAddCats();
+  });
+  if (els.addConvStores) els.addConvStores.addEventListener('click', function(e){
+    var b = e.target.closest('[data-addconv]');
+    if (!b) return;
+    addConvStore = b.getAttribute('data-addconv');
+    renderAddStores();
+  });
+  if (els.addWish) els.addWish.addEventListener('change', function(){
+    addWish = !!els.addWish.checked;
   });
   els.addImg.addEventListener('change', function(){
     var f = els.addImg.files && els.addImg.files[0];

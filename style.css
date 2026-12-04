@@ -29,6 +29,9 @@
     --thumb-snack:linear-gradient(160deg,#FDF2D9,#F8E2B2);
     --thumb-food:linear-gradient(160deg,#F1F5E3,#E1EBCE);
     --thumb-life:linear-gradient(160deg,#F3F0FA,#E3DDF3);
+    --thumb-conv:linear-gradient(160deg,#E6F4EF,#D2E9E1);
+    --thumb-etc:linear-gradient(160deg,#F0F1F5,#E1E4EC);
+    --thumb-outdoor:linear-gradient(160deg,#E9EFE3,#DBE7D2);
   }
   @media (prefers-color-scheme: dark){
     :root{
@@ -59,6 +62,9 @@
       --thumb-snack:linear-gradient(160deg,#2C2415,#241D10);
       --thumb-food:linear-gradient(160deg,#212818,#1A2013);
       --thumb-life:linear-gradient(160deg,#241F2E,#1D1926);
+      --thumb-conv:linear-gradient(160deg,#152520,#101B17);
+      --thumb-etc:linear-gradient(160deg,#1E2029,#181A22);
+      --thumb-outdoor:linear-gradient(160deg,#1F2619,#181E14);
     }
   }
 
@@ -178,10 +184,28 @@
     flex:0 0 auto;background:var(--btn-bg);color:var(--btn-ink);
     padding:10px 15px;border-radius:999px;font-size:12.5px;font-weight:800;
   }
-  .wish-star{position:absolute;right:8px;bottom:8px;z-index:3;font-size:13px;line-height:1}
-  .store-chip{display:inline-block;font-size:9px;font-weight:800;letter-spacing:.02em;padding:2px 6px;border-radius:999px;margin-left:5px;vertical-align:1px}
+  /* ---------- 내 위시 직접 설정 (⭐/☆) ---------- */
+  .wish-toggle{
+    flex:0 0 auto;width:33px;height:33px;border-radius:50%;
+    border:1px solid var(--line);background:var(--bg-soft);color:var(--muted);
+    display:inline-grid;place-items:center;font-size:15px;line-height:1;
+    transition:background .15s,border-color .15s,transform .12s;
+  }
+  .wish-toggle:active{transform:scale(.94)}
+  .wish-toggle.on{
+    background:var(--amber-soft);color:var(--amber-ink);
+    border-color:color-mix(in srgb, var(--amber) 60%, transparent);
+  }
+  .wish-toggle.lg{width:46px;height:46px;font-size:21px}
+  .wish-check{
+    display:flex;align-items:center;gap:8px;padding:2px 0 4px;
+    font-size:13px;font-weight:700;color:var(--ink-2);
+  }
+  .wish-check input{width:18px;height:18px;accent-color:var(--amber)}
+  .store-chip{display:inline-block;font-size:9px;font-weight:800;letter-spacing:.02em;padding:2px 6px;border-radius:999px;margin-left:5px;vertical-align:1px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
   .store-chip.donki{background:var(--amber-soft);color:var(--amber-ink)}
   .store-chip.montbell{background:var(--bg-soft);color:var(--green);border:1px solid var(--line)}
+  .store-chip.starbucks{background:color-mix(in srgb, var(--green) 16%, transparent);color:var(--green);border:1px solid var(--line)}
 
   /* ---------- tools / sticky filters ---------- */
   .tools{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:18px 0 10px}
@@ -260,6 +284,8 @@
   @media (min-width:620px){ .thumb .emoji{font-size:44px} }
   /* 실제 상품 사진 (cosmik.jp 스프라이트 시트) */
   .ph{background-color:#FFF;background-repeat:no-repeat;background-size:800% 800%}
+  .ph.ph-prod{background:#FFF;overflow:hidden;border-radius:12px}
+  .ph.ph-prod img{display:block;width:100%;height:100%;object-fit:contain}
   .thumb .ph{position:absolute;inset:8px;z-index:0}
   .thumb.has-img{background:#FFF}
   .thumb.has-img::before{display:none}
@@ -269,6 +295,9 @@
   .t-snack{background:var(--thumb-snack)}
   .t-food{background:var(--thumb-food)}
   .t-life{background:var(--thumb-life)}
+  .t-conv{background:var(--thumb-conv)}
+  .t-etc{background:var(--thumb-etc)}
+  .t-outdoor{background:var(--thumb-outdoor)}
   .tag{
     position:absolute;left:8px;top:8px;z-index:3;
     font-size:9.5px;font-weight:800;letter-spacing:-0.01em;
@@ -297,9 +326,9 @@
   .card-price{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin-top:7px}
   .card-price b{font-size:14px;font-weight:800;letter-spacing:-0.02em}
   .card-price span{font-size:10.5px;color:var(--muted);font-weight:600}
-  .card-act{padding:0 10px 11px}
+  .card-act{padding:0 10px 11px;display:flex;align-items:center;gap:6px}
   .add-btn{
-    width:100%;height:33px;border-radius:999px;
+    flex:1 1 auto;width:100%;height:33px;border-radius:999px;
     background:var(--amber-soft);color:var(--amber-ink);
     border:1px solid color-mix(in srgb, var(--amber) 55%, transparent);
     font-size:12px;font-weight:800;letter-spacing:-0.01em;
@@ -553,6 +582,7 @@
     display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
   .row.on .row-ko{color:var(--muted);text-decoration:line-through}
   .row-line{display:flex;align-items:center;gap:10px;margin-top:8px;flex-wrap:wrap}
+  .card-act .stepper{flex:1 1 auto}
   .stepper.sm{height:29px;padding:0 3px;width:96px}
   .stepper.sm button{width:24px;height:24px;font-size:14px}
   .stepper.sm .st-qty{font-size:12px}
@@ -590,6 +620,7 @@
   .btn.ghost{background:var(--card);border:1px solid var(--line);color:var(--ink-2)}
   .btn.danger{background:var(--red);color:#FFF5F0}
   .btn.wide{width:100%}
+  .panel-foot .btn.wide{width:auto;flex:1 1 auto}
   .btn.sm{height:38px;font-size:12.5px;border-radius:11px}
 
   /* ---------- detail ---------- */
@@ -693,6 +724,7 @@
   .ph.ph-shot{overflow:hidden;border-radius:12px;background:#FFF}
   .ph.ph-shot img{display:block;width:100%;height:100%;object-fit:cover}
   .store-chip.etc{background:var(--bg-soft);color:var(--muted);border:1px solid var(--line)}
+  .store-chip.conv{background:color-mix(in srgb, var(--green) 12%, transparent);color:var(--green);border:1px solid var(--line)}
   .form-error{
     font-size:12px;font-weight:700;color:var(--red);
     background:color-mix(in srgb, var(--red) 8%, transparent);

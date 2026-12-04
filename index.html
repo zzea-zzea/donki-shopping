@@ -14,7 +14,7 @@
   <header class="hero">
     <p class="eyebrow">OSAKA · 2026.12.08 – 12.11</p>
     <h1>돈키호테 쇼핑 리스트 <span class="em">🛒</span></h1>
-    <p class="sub">지혜 님 오사카 여행 · 담아두고 매장에서 체크하세요 · 지점 카드를 누르면 지도가 열려요</p>
+    <p class="sub">지혜 님 오사카 여행 · 매장별로 골라 담고 매장에서 체크하세요 · ⭐ 를 눌러 내 위시에 직접 넣고 뺄 수 있어요</p>
   </header>
 
   <div class="stores" aria-label="일정별 매장 — 탭하면 구글 지도로 열립니다">
@@ -77,7 +77,7 @@
   </div>
 
   <div class="wishbar" id="wishBar" hidden>
-    <p>⭐ 사진으로 보내주신 위시 상품만 모았어요. 한 번에 리스트에 담아둘게요.</p>
+    <p>⭐ 카드를 눌러 내 위시에 넣고 뺄 수 있어요. 위 칩으로 편의점·돈키호테·몽벨·스타벅스만 골라 볼 수 있어요.</p>
     <button type="button" id="wishAddAll">위시 상품 한 번에 담기</button>
   </div>
 
@@ -170,7 +170,11 @@
         <span>매장</span>
         <div class="cat-pick" id="addStores"></div>
       </div>
-      <div class="field">
+      <div class="field" id="addConvField" hidden>
+        <span>편의점</span>
+        <div class="cat-pick" id="addConvStores"></div>
+      </div>
+      <div class="field" id="addCatField">
         <span>카테고리</span>
         <div class="cat-pick" id="addCats"></div>
       </div>
@@ -182,6 +186,10 @@
         <span>메모</span>
         <textarea id="addMemo" rows="2" placeholder="어디서 봤는지, 몇 개 살지 등" maxlength="120"></textarea>
       </div>
+      <label class="wish-check" for="addWish">
+        <input type="checkbox" id="addWish" checked>
+        <span>⭐ 내 위시에 담기</span>
+      </label>
       <p class="form-error" id="addError" hidden></p>
     </div>
     <footer class="panel-foot">
