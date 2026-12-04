@@ -87,9 +87,9 @@
     });
   }
   function num(n){ return Number(n).toLocaleString('en-US'); }
-  function yenText(n){ return '¥' + num(Math.round(n)); }
+  function yenText(n){ if (!n) return '가격 확인'; return '¥' + num(Math.round(n)); }
   function won(yen){ return Math.round(yen * FX / 10) * 10; }
-  function wonText(w){ return num(Math.round(w)) + '원'; }
+  function wonText(w){ if (!w) return '현지 확인'; return num(Math.round(w)) + '원'; }
 
   function allProducts(){
     // 직접 추가한 상품을 앞에 두어 바로 보이게 함
@@ -235,7 +235,7 @@
           + '<span class="card-cat">' + esc(CAT_LABEL[p.cat] || '기타') + storeChipHTML(p) + '</span>'
           + '<h3 class="card-ko">' + esc(p.ko) + '</h3>'
           + '<p class="card-ja">' + esc(p.ja || (p.custom ? '직접 추가한 상품' : (p.brand || 'cosmik.jp'))) + '</p>'
-          + '<div class="card-price"><b>' + yenText(p.yen) + '</b><span>약 ' + wonText(won(p.yen)) + '</span></div>'
+          + '<div class="card-price"><b>' + yenText(p.yen) + '</b>' + (p.yen ? '<span>약 ' + wonText(won(p.yen)) + '</span>' : '<span>매장에서 확인</span>') + '</div>'
         + '</div>'
       + '</button>'
       + '<div class="card-act">' + cardActHTML(p, q) + '</div>'
@@ -561,9 +561,9 @@
     detailId = id;
     var hasImg = hasShot(p);
     var krwLine = p.krw
-      ? '<div class="dt-price"><b>' + yenText(p.yen) + '</b><span>약 ' + wonText(won(p.yen)) + '</span>'
+      ? '<div class="dt-price"><b>' + yenText(p.yen) + '</b>' + (p.yen ? '<span>약 ' + wonText(won(p.yen)) + '</span>' : '<span>매장에서 확인</span>')
         + '<span style="margin-left:auto;font-size:10.5px">코스믹 ' + num(p.krw) + '원</span></div>'
-      : '<div class="dt-price"><b>' + yenText(p.yen) + '</b><span>약 ' + wonText(won(p.yen)) + '</span></div>';
+      : '<div class="dt-price"><b>' + yenText(p.yen) + '</b>' + (p.yen ? '<span>약 ' + wonText(won(p.yen)) + '</span>' : '<span>매장에서 확인</span>') + '</div>';
     els.detailBody.innerHTML =
       (hasImg
         ? '<div class="dt-img">' + phHTML(p) + '</div>'
