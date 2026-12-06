@@ -143,11 +143,11 @@
   }
 
   /* ---------- day stores ---------- */
-  .stores{display:flex;gap:8px;overflow-x:auto;padding:12px 0 2px;scrollbar-width:none}
+  .stores{display:flex;gap:8px;overflow-x:auto;padding:12px 0 2px;scrollbar-width:none;scroll-snap-type:x proximity}
   .stores::-webkit-scrollbar{display:none}
   .store{
     flex:0 0 auto;background:var(--card);border:1px solid var(--line);
-    border-radius:14px;padding:9px 13px 10px;min-width:152px;
+    border-radius:14px;padding:9px 13px 10px;min-width:152px;scroll-snap-align:start;
   }
   .store .d{font-size:10px;font-weight:800;letter-spacing:.04em;color:var(--muted)}
   .store b{display:block;font-size:13px;font-weight:700;margin-top:2px;letter-spacing:-0.02em}
