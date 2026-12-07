@@ -1,7 +1,9 @@
 /* 돈키호테 쇼핑 리스트 — 정적 데이터
    · 환율·면세 기준값
    · 카테고리 · 매장 탭 · 상품 목록(PRODUCTS)
-   화면 코드(app.js)는 여기의 값을 읽어 쓴다. 상품을 고치거나 더할 때는 이 파일만 고치면 된다. */
+   화면 코드(app.js)는 여기의 값을 읽어 쓴다. 상품을 고치거나 더할 때는 이 파일만 고치면 된다.
+   상품 순서: PRODUCTS 는 등록한 순서대로(오래된 것 → 새것) 쌓는다. 새 상품은 배열 맨 아래에
+   덧붙이면 화면(최근 등록순)에서 맨 위로 올라온다. 이미 있는 상품을 고칠 때는 자리를 옮기지 않는다. */
 
 /* ========================================================
    기준값
@@ -518,9 +520,6 @@ var PRODUCTS = [
   { id:'bt14', cat:'life', store:'etc', wish:true, ko:'BARTH 포 릴랙스 중성 중탄산 입욕제 (9정·3회분)', ja:'薬用BARTH 中性重炭酸入浴剤 RELAX 9錠', desc:'무향 오리지널(bt12)과 달리 천연 에센셜 오일 향을 더한 릴랙스 라인. 카모마일 시트러스 / 라벤더 향.', yen:1144, emoji:'🫧', tag:'위시', src:'images/bath-barth-relax.webp', memo:'1회 3정 · 9정 1,144엔(3정 1회분 462엔)' },
   { id:'bt15', cat:'life', store:'etc', wish:true, ko:'무인양품 해염 배스솔트 40g (분봉 1회분)', ja:'無印良品 海塩のバスソルト 40g', desc:'물 색이 예쁘고 은은한 향의 무인양품 소분 배스솔트. 플로럴허브·허브시트러스·프루티플로럴 등.', yen:150, emoji:'🧂', tag:'위시', src:'images/bath-muji-salt.webp', memo:'무인양품(MUJI) 분봉 150엔 · 온감입욕제 100엔 / 탄산태블릿 150엔' },
 
-  /* 릴스 · 3COINS 페트병용 가습기 (2026-12-06) */
-  { id:'tc01', cat:'life', store:'etc', place:'3COINS', wish:true, ko:'3COINS 페트병용 가습기 (브라운)', ja:'3COINS ペットボトル用加湿器', desc:'일반 28mm 입구 페트병(600mL 이하 권장)에 끼워 쓰는 무선 초음파 가습기. 충전식(USB-C 별매), 간헐 미스트 최대 6시간, 나이트라이트 기능.', yen:2750, emoji:'💨', tag:'위시', src:'images/etc-3coins-humidifier.webp', memo:'품번 2623-LIHUM-0000 · 현재 PAL CLOSET 온라인 품절로 난바CITY·루쿠아 오사카 매장 재고는 현장 확인 필요' },
-
   /* 사진으로 보낸 3개 (2026-12-06) */
   { id:'sk01', cat:'beauty', store:'donki', place:'돈키호테', wish:true, ko:'센카 퍼펙트 휩 클리어 (필링 세안)', ja:'SENKA パーフェクトホイップ クリア 美容泡ピーリング洗顔', desc:'살리시산 배합 거품 세안. 피지·각질·모공을 부드럽게 정리하고 세안 후에도 당김이 적음. 진한 거품이 특징.', yen:1680, emoji:'🫧', tag:'위시', src:'images/shop-senka-perfectwhip.webp', memo:'사진(2026-12-06) 1,680엔 · 드럭스토어·돈키 매장가는 보통 더 쌈(현장 재확인)' },
   { id:'sk02', cat:'beauty', store:'donki', place:'돈키호테', wish:true, ko:'앤드하니 딥 모이스트 샴푸 1.0 440ml', ja:'&honey ディープモイスト シャンプー 1.0 440mL', desc:'꿀·유기농 오일 배합 보습 샴푸. 손상모 케어로 인기인 딥 모이스트 라인, 440ml 대용량.', yen:1595, emoji:'🍯', tag:'위시', src:'images/shop-honey-shampoo.webp', memo:'사진(2026-12-06) 1,595엔 · 440ml · 트리트먼트 2.0도 있음' },
@@ -533,4 +532,43 @@ var PRODUCTS = [
   { id:'sk07', cat:'life', store:'donki', place:'돈키호테', wish:true, ko:'바칸토 폭한탕 입욕제 (29g)', ja:'バイソン 爆汗湯 29g', desc:'지방분해효소 함유 탄산 입욕제. 탁탁 튀는 탄산으로 목은 피부까지 매끈하게. 집에서 욕조에 들어 땀 빼고 싶을 때.', yen:230, emoji:'♨️', tag:'위시', src:'images/shop-bakanto-bath.webp', memo:'정가 286엔 → 20% 할인 230엔 · 색/향 7종' },
   { id:'sk08', cat:'food', store:'donki', place:'돈키호테', wish:true, ko:'마루미야 마제코미 와카메 생선 밥 조미료 29g', ja:'丸美屋 混ぜ込みわかめ 鮭 29g', desc:'따뜻한 밥에 섞기만 하면 되는 미역+생선 참소스. 밥 1공기에 1봉, 주먹밥·도시락에.', yen:151, emoji:'🍙', tag:'위시', src:'images/shop-marukome-wakame.webp', memo:'권장 500엔·약 151엔 · 쌀밥 믹스 1위 제품' },
   { id:'sk09', cat:'food', store:'conv', convStore:'common', place:'편의점 공통', wish:true, ko:'카오 헬시아 녹차 500ml', ja:'花王 ヘルシア緑茶 うまみ沢仕立て 500ml', desc:'차 카테킨 540mg을 한 병에 담은 특정보건용식품 녹차. 내장지방 감소 보조, 하루 1병이 섭취 기준.', yen:172, emoji:'🍵', tag:'위시', src:'images/shop-healthya-tea.webp', memo:'500ml 약 172엔 · 편의점·드럭스토어 · 물보다 비싸지만 매일 한 병씩' },
+
+  /* 릴스 · 3COINS 페트병용 가습기 (2026-12-06) */
+  { id:'tc01', cat:'life', store:'etc', place:'3COINS', wish:true, ko:'3COINS 페트병용 가습기 (브라운)', ja:'3COINS ペットボトル用加湿器', desc:'일반 28mm 입구 페트병(600mL 이하 권장)에 끼워 쓰는 무선 초음파 가습기. 충전식(USB-C 별매), 간헐 미스트 최대 6시간, 나이트라이트 기능.', yen:2750, emoji:'💨', tag:'위시', src:'images/etc-3coins-humidifier.webp', memo:'품번 2623-LIHUM-0000 · 현재 PAL CLOSET 온라인 품절로 난바CITY·루쿠아 오사카 매장 재고는 현장 확인 필요' },
+
+  /* ---- 2026-12-07 지혜 님이 보낸 인스타 릴스 5건 → 상품 추가 ---- */
+  /* 릴스 A · 찐찐 약국템 2탄 (@xxiyeonxx) */
+  { id:'rr01', cat:'med', store:'donki', wish:true, ko:'루루A 프리미엄 종합감기약', ja:'ルルAプレミアム', desc:'콧물·기침·인후통·몸살 등 감기 11가지 증상에 임상시험으로 개발된 종합감기약. 7세 이상, 가족 상비약.', yen:1540, emoji:'💊', tag:'위시', img:'images/sheet7.webp', bx:1, by:2, memo:'정가 30정 1,540 / 60정 2,420 / 90정 3,080엔 · 영상은 박스형' },
+  { id:'rr02', cat:'med', store:'donki', wish:true, ko:'쇼운D 황제 피로회복 드링크 50mL', ja:'翔雲D 50mL', desc:'운켈과 같은 효능인데 가격이 더 저렴하다는 피로회복 드링크(제2류 의약품). 야근·피로 누적 날 밤까지 쌩쌩.', yen:547, emoji:'⚡', tag:'위시', img:'images/sheet7.webp', bx:2, by:2, memo:'매장 태그 498엔(세금 제외) 기준' },
+  { id:'rr03', cat:'med', store:'donki', wish:true, ko:'파브론 골드A 종합감기약 (미립)', ja:'パブロンゴールドA〈微粒〉', desc:'7가지 유효성분 종합감기약. 일본 공항 내 면세점에서 구입 가능.', yen:1397, emoji:'💊', tag:'위시', img:'images/sheet7.webp', bx:3, by:2, memo:'28包 최저가 기준 · 44包 약 1,738엔' },
+  { id:'rr04', cat:'med', store:'donki', wish:true, ko:'페락T정 a (목 통증·붓기)', ja:'ペラックT錠a', desc:'트라넥사민산+감초 조합의 인후염·편도염 의약품. 부은 목감기에 직빵, 졸음 성분 무배합. 7세 이상.', yen:1180, emoji:'🥵', tag:'위시', img:'images/sheet7.webp', bx:4, by:2, memo:'36정 1,180엔(요도바시) · 18정 1,100엔대' },
+  { id:'rr05', cat:'med', store:'donki', wish:true, ko:'리키바워 비타민 EX 프리미엄 270정', ja:'リキパワービタミンEX プレミアム 270錠', desc:'아라나민과 똑같은 효능이라는 피로회복 비타민. 피로회복·어깨·허리 통증에. 2개들이(NEO EX) 13,160엔(18% OFF)인데 1개씩 따로 사는 게 더 저렴하다는 꿀팁.', yen:6580, emoji:'💪', tag:'위시', img:'images/sheet7.webp', bx:5, by:2, memo:'매장 태그 1개 6,580엔 · 2개들이 13,160엔' },
+  { id:'rr06', cat:'med', store:'donki', wish:true, ko:'콘드로이친 EX (300정 60일)', ja:'コンドロイチンEX粒 1560mg 300粒', desc:'부모님 약으로 꼭 산다는 관절 케어. 5정 중 콘드로이친황산 1560mg에 글루코사민·HMB칼슘·II형 콜라겐 배합.', yen:6980, emoji:'🦴', tag:'위시', img:'images/sheet7.webp', bx:6, by:2, memo:'매장 태그 6,980엔(세금 포함) · 18% OFF 2개 묶음도 있음' },
+  { id:'rr07', cat:'med', store:'donki', wish:true, ko:'오타이산 위장약 분포 S (50포)', ja:'太田胃散 分包S 50包', desc:'과식·더부룩함에 한 포씩 나눠 먹는 분포 위장약. 매장 진열 확인.', yen:1848, emoji:'💊', tag:'위시', img:'images/sheet7.webp', bx:7, by:2, memo:'매장 태그 1,680엔(세금 제외) 기준' },
+  { id:'rr08', cat:'med', store:'donki', wish:true, ko:'파브론Kids 감기시럽 (120mL)', ja:'パブロンKids かぜ 120mL', desc:'생약 성분으로 인후통까지 잡는 아이용 종합감기 시럽. 매장 진열 확인.', yen:968, emoji:'🍼', tag:'위시', img:'images/sheet7.webp', bx:0, by:3, memo:'매장 태그 880엔(세금 제외) 기준' },
+
+  /* 릴스 B · 생활용품 1탄 (@xxiyeonxx) */
+  { id:'rr09', cat:'beauty', store:'donki', wish:true, ko:'비페스타 폼클렌징 (브라이트업·딥클리어)', ja:'ビフェスタ 泡洗顔 ブライトアップ/ディープクリア 200g', desc:'무스 폼 클렌징. 건성 피부는 씻자마자는 촉촉한데 몇 분 뒤 땡길 수 있음.', yen:847, emoji:'🧴', tag:'위시', img:'images/sheet7.webp', bx:1, by:3, memo:'아트코스메 판가 847엔 · ACNE CARE 등 4종' },
+  { id:'rr10', cat:'beauty', store:'donki', wish:true, ko:'로제트 세안파스타 白泥', ja:'ロゼット洗顔パスタ 白泥', desc:'크림 형태의 일반 폼 세안제. 비페스타 폼보다 덜 건조. 3종 히알루론산 등 보습 성분 9,000mg.', yen:547, emoji:'🫧', tag:'위시', img:'images/sheet7.webp', bx:2, by:3, memo:'매장 태그 498엔(세금 제외) 기준' },
+  { id:'rr11', cat:'life', store:'donki', wish:true, ko:'클린덴탈 약용 미백케어 치약 (레드)', ja:'クリーンデンタル 美白ケア', desc:'11가지 약용 성분으로 치주염·충치·구취까지 케어하는 치약. 레드 컬러 추천.', yen:968, emoji:'🦷', tag:'위시', img:'images/sheet7.webp', bx:3, by:3, memo:'매장 태그 880엔(세금 제외) 기준' },
+  { id:'rr12', cat:'life', store:'etc', wish:true, ko:'사란랩 (22cm×20m)', ja:'サランラップ 22cm×20m', desc:'일본 국민템 랩. 모든 단점이 보완된 최고의 랩이라는 소문.', yen:283, emoji:'📦', tag:'위시', img:'images/sheet7.webp', bx:4, by:3, memo:'매장 태그 258엔(세금 제외 283엔) 기준 · 드럭스토어·마트' },
+  { id:'rr13', cat:'life', store:'donki', wish:true, ko:'큐큐트 클리어 제균 주방세제', ja:'キュキュット クリア除菌', desc:'일본 국민 주방세제. 소량으로 풍성한 거품, 기름기 냄새까지 잡음.', yen:361, emoji:'🧽', tag:'위시', img:'images/sheet7.webp', bx:5, by:3, memo:'매장 태그 328엔(세금 제외) 기준' },
+
+  /* 릴스 C · 돈키호테 똑사템 (@1004jjang) */
+  { id:'rr14', cat:'life', store:'etc', wish:true, ko:'바스크린 일본의 명탕 입욕제 여행용 (15包)', ja:'バスクリン 日本の名湯 ニューモ入り浴剤 15包', desc:'15가지 온천지 공인 입욕제 소분 세트. 여행 숙소 욕조에서 온천 기분.', yen:1000, emoji:'♨️', tag:'위시', img:'images/sheet7.webp', bx:6, by:3, memo:'통판가 약 1,000엔 · 영상은 선물 박스형' },
+  { id:'rr15', cat:'life', store:'donki', wish:true, ko:'스마일티스 5in1 스틱 칫솔', ja:'SMILE TEETH 5in1 STICK 歯ブラシ', desc:'칫솔+치실+이쑤시개를 하나로. 뒤에는 치실까지 달려 있어 여행 양치 한 방 해결.', yen:0, emoji:'🪥', tag:'확인필요', img:'images/sheet7.webp', bx:7, by:3, memo:'가격 미표기 — 매장에서 확인 필요' },
+  { id:'rr16', cat:'beauty', store:'donki', wish:true, ko:'이하다 약용 페이스 프로텍트 파우더 9g', ja:'イハダ 薬用フェイスプロテクトパウダー 9g', desc:'시세이도 이하다의 전설의 파우더. 파우더 대중 쓰듯 발라도 도자기 피부, 자외선 차단(SPF40 PA++++)까지. 10개씩 쓸어 담는 인기템.', yen:1980, emoji:'✨', tag:'위시', img:'images/sheet7.webp', bx:0, by:4, memo:'공식 판가 1,980엔 · 시중 1,640~2,040엔' },
+  { id:'rr17', cat:'life', store:'etc', wish:true, ko:'데코라루 변기 방향제 (피유피렁크)', ja:'小林製薬 ブルーレット デコラル ピュアピンク', desc:'변기 가장자리에 꽃 모양 젤을 데코하는 방향·세정제. 물 내릴 때마다 향이 퍼지고 약 1개월.', yen:329, emoji:'🌸', tag:'위시', img:'images/sheet7.webp', bx:1, by:4, memo:'통판가 329엔(세금 포함)' },
+  { id:'rr18', cat:'life', store:'donki', wish:true, ko:'매직풋 소다 발각질 제거 팩', ja:'マジックフット ソーダ', desc:'신고 여행 다니면 발 각질이 싹 — 벗겨내는 풋피일 팩. 돈키호테 구매.', yen:0, emoji:'🦶', tag:'확인필요', img:'images/sheet7.webp', bx:2, by:4, memo:'가격 미표기 — 매장에서 확인 필요' },
+  { id:'rr19', cat:'life', store:'donki', wish:true, ko:'캐릭터 콜라보 스팀 아이마스크 (키티)', ja:'キャラコラボ ホットアイマスク ハローキティ', desc:'헬로키티 콜라보 온열 아이마스크. 캐릭터 콜라보 아이마스크 많이 낀다고 함.', yen:0, emoji:'🐱', tag:'확인필요', img:'images/sheet7.webp', bx:3, by:4, memo:'가격 미표기 — 매장에서 확인 필요' },
+
+  /* 릴스 D · 일본 다이소 육아꿀템 (@nankim117) */
+  { id:'rr20', cat:'life', store:'etc', wish:true, place:'다이소', ko:'다이소 쓰레기통용 탈취제 (스틱)', ja:'ダイソー ゴミ箱用脱臭剤', desc:'쓰레기통 뚜껑 안쪽에 붙이거나 걸어 쓰는 스틱 탈취제(2Way). 기저귀·일반 쓰레기통 냄새에. 한국 다이소에는 없음.', yen:110, emoji:'🚮', tag:'위시', img:'images/sheet7.webp', bx:4, by:4, memo:'다이소 100엔 규격 추정 · 매장 확인 필요' },
+
+  /* 릴스 E · Standard Products 삿포로 모유크 가방 (@koochabubu) */
+  { id:'rr21', cat:'outdoor', store:'etc', wish:true, place:'Standard Products', ko:'스탠다드 프로덕츠 컬러 주트 런치 토트백 (옐로우)', ja:'Color Jute Lunch Tote Bag - Yellow', desc:'황마 소재 런치 토트 23.5×15×23.5cm. 매장 태그 500엔. 색상이 다양하고 한 품목 한 컬러당 1인 5개까지 구매 제한.', yen:550, emoji:'👜', tag:'위시', img:'images/sheet7.webp', bx:5, by:4, memo:'태그 500엔(세금 포함 550엔) · 삿포로 모유크점' },
+  { id:'rr22', cat:'outdoor', store:'etc', wish:true, place:'Standard Products', ko:'스탠다드 프로덕츠 주트 런치 토트백', ja:'ウォッシュトジュート ランチトート', desc:'화이트 거센 주트 소재 런치백. 매장 태그 300엔, 색상 다양.', yen:330, emoji:'🧺', tag:'위시', img:'images/sheet7.webp', bx:6, by:4, memo:'태그 300엔(세금 포함 330엔)' },
+  { id:'rr23', cat:'outdoor', store:'etc', wish:true, place:'Standard Products', ko:'스탠다드 프로덕츠 보냉·보온 토트백', ja:'保温保冷トートバッグ', desc:'Standard 로고 보냉 백. 캠핑·피크닉 갈 때 강력 추천, 냉장고 타입이라 엄청 들어감.', yen:330, emoji:'🧊', tag:'위시', img:'images/sheet7.webp', bx:7, by:4, memo:'공식 판가 330엔 · 770/1,100엔 대형도 있음' },
+  /* 릴스 · 3COINS TABI SURUHI 코인홀더 동전지갑 (2026-12-07, @yr_sekai) */
+  { id:'tc02', cat:'life', store:'etc', place:'3COINS', wish:true, ko:'3COINS TABI SURUHI 코인홀더 일체형 동전지갑 (블랙/아이보리)', ja:'3COINS TABI SURUHI コインホルダー付小銭ケース', desc:'550엔 여행 소전지갑. 500엔 4장, 100·50·5엔 각 5장을 칸별로 끼우는 투명 코인홀더가 들어 있어 계산할 때 바로 꺼내요. 지퍼 포켓에 지폐·영수증, 안쪽에 카드 포켓까지. 3단 접이 벨크로, 발수 나일론, 길이조절 크로스끈(분리 가능). 접었을 때 7×11.5×2.5cm.', yen:550, emoji:'👛', tag:'위시', img:'images/sheet7.webp', bx:0, by:5, memo:'PAL CLOSET 550엔(세금 포함)·품번 2622-M04-000000·블랙/아이보리 2색·온라인 재고 있음 · 릴스는 오모테산도 3COINS 매장 · 매장 장바구니 고리에 끈을 걸면 돈키호테 쇼핑 준비 끝(릴스 팁) · 신용카드는 지퍼 포켓에 잘 안 들어가고 교통카드는 간신히' },
 ];

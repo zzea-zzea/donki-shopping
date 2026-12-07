@@ -91,9 +91,14 @@
   function won(yen){ return Math.round(yen * FX / 10) * 10; }
   function wonText(w){ if (!w) return '현지 확인'; return num(Math.round(w)) + '원'; }
 
+  /* 화면 순서 = 최근 등록한 상품이 맨 위.
+     · data.js PRODUCTS 는 등록한 순서대로(오래된 것 먼저) 쌓여 있으니 뒤집어서 쓴다.
+     · 앱에서 직접 추가한 상품(customs)은 저장된 순서대로 쌓이니 뒤집으면 가장 최근 것이 맨 앞.
+     새 상품을 data.js 맨 아래에 덧붙이면 자동으로 맨 위에 보인다. */
+  var dataNewestFirst = null;
   function allProducts(){
-    // 직접 추가한 상품을 앞에 두어 바로 보이게 함
-    return customs.slice().reverse().concat(PRODUCTS);
+    if (!dataNewestFirst) dataNewestFirst = PRODUCTS.slice().reverse();
+    return customs.slice().reverse().concat(dataNewestFirst);
   }
   function productById(id){
     var list = allProducts();
